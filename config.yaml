@@ -1,0 +1,59 @@
+# TopstepX MNQ bot settings. Times are US Central (CT).
+
+symbol: MNQ
+
+# Strategy A - NY Opening Range Breakout
+orb:
+  enabled: true
+  range_start_ct: "08:30"     # opening range starts (NY cash open)
+  range_end_ct: "08:45"       # 15-minute opening range
+  entry_start_ct: "08:45"
+  entry_end_ct: "10:30"       # last 5-min bar close allowed to trigger an entry
+  min_range_points: 15        # skip if opening range is narrower than this
+  max_range_points: 120       # skip if opening range is wider than this
+  max_stop_points: 45         # stop at opposite side of range, capped at 45 pts ($90 per MNQ)
+  reward_risk: 2.0
+  max_trades_per_day: 1
+
+# Strategy B - VWAP / EMA trend pullback
+pullback:
+  enabled: true
+  ema_fast: 9
+  ema_slow: 21
+  atr_period: 14
+  entry_start_ct: "08:50"
+  entry_end_ct: "11:30"
+  afternoon_enabled: false    # optional second window
+  afternoon_start_ct: "12:30"
+  afternoon_end_ct: "14:30"
+  atr_stop_mult: 1.5          # stop = 1.5 x ATR(14)
+  min_stop_points: 15
+  max_stop_points: 40
+  reward_risk: 1.8
+  max_trades_per_day: 2
+  zone_tolerance_points: 0.0  # extra slack for "touched the VWAP / EMA zone"
+
+# Risk guardrails for a 150K account ($4,500 trailing max loss limit)
+risk:
+  contracts: 2
+  max_contracts: 3            # hard cap; the bot refuses to start if contracts > max_contracts
+  daily_max_loss_usd: 500     # realized + open P&L; flatten and stop for the day if hit
+  daily_profit_target_usd: 1200   # set to 0 or leave empty to disable
+  max_trades_per_day: 3
+  flatten_time_ct: "15:00"    # flatten + cancel working orders (Topstep cutoff is 15:10 CT)
+  no_new_entries_after_ct: "14:45"
+  require_practice_account: true
+  practice_name_patterns: ["PRAC", "PRACTICE"]
+
+api:
+  base_url: "https://api.topstepx.com"
+  timeout_seconds: 15
+  max_retries: 3
+  use_live_data: false        # the 'live' flag for contract search / bars; keep false for sim accounts
+  history_lookback_days: 4    # 5-min history loaded for EMA/ATR warm-up
+
+runtime:
+  poll_seconds: 10            # risk / position checks
+  bar_close_delay_seconds: 8  # wait after each 5-min close before reading the closed bar
+  bar_minutes: 5
+  log_dir: "logs"
